@@ -37,17 +37,17 @@ body:
     validations:
       required: true
   - type: input
-    id: sd_version
+    id: opendeck_version
     attributes:
-      label: Stream Deck Version
-      description: What version of Elgato Stream Deck are you running? You can find this in the Stream Deck settings.
+      label: OpenDeck Version
+      description: What version of OpenDeck are you running? You can find this in the OpenDeck settings.
     validations:
       required: true
   - type: input
     id: plugin_version
     attributes:
       label: Firebot Plugin Version
-      description: What version of the Firebot Plugin are you running? You can find this in the Stream Deck Plugins page.
+      description: What version of the Firebot Plugin are you running? You can find this in the OpenDeck Plugins page.
     validations:
       required: true
   - type: textarea
@@ -60,10 +60,11 @@ body:
   - type: dropdown
     id: os_type
     attributes:
-      label: What operating system are you using the Stream Deck Plugin on?
+      label: What operating system are you using the OpenDeck Plugin on?
       options:
+        - Linux
         - Windows 10
         - Windows 11
-        - MacOS
+        - macOS
     validations:
       required: true

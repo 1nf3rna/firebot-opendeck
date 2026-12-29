@@ -1,16 +1,7 @@
-## v{0} Update Notes
+## Firebot for OpenDeck v{0}
 
-**✨ New**
-
-**🛠️ Improved**
-
-**✅ Fixed**
-
-**Misc**
 {1}
 
-## Install (Marketplace)
-- Go to https://marketplace.elgato.com/product/firebot-827a5ef5-d256-4584-ad2d-a1cb203d3f13 and click "Get" or "Open In Stream Deck"
+## Install in OpenDeck
 
-## Install (sideload)
-- Download and run gg.dennis.firebot-v{0}.streamDeckPlugin
+Install Node.js 20 or newer. Download `gg.inferna.firebot-opendeck-v{0}.streamDeckPlugin` and install it from the Plugins page in OpenDeck. Use the DEBUG package only for troubleshooting.

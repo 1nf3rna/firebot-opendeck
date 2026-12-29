@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea for the Firebot Stream Deck Plugin
+about: Suggest an idea for the Firebot plugin for OpenDeck
 title: "[Feature Request] "
 labels: enhancement
 
