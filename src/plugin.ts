@@ -11,12 +11,10 @@ import { PresetListAction } from "./actions/preset-effect-list";
 import { QueueAction } from "./actions/queue";
 import { TimerAction } from "./actions/timer";
 
-// We can enable "trace" logging so that all messages between the Stream Deck, and the plugin are recorded. When storing sensitive information
 streamDeck.logger.setLevel(process.env.NODE_ENV === "development" ? "trace" : "info");
 
 streamDeck.settings.useExperimentalMessageIdentifiers = true;
 
-// Register the increment action.
 streamDeck.actions.registerAction(new CommandAction());
 streamDeck.actions.registerAction(new CounterAction());
 streamDeck.actions.registerAction(new CustomRoleAction());
@@ -45,5 +43,5 @@ streamDeck.ui.onSendToPlugin(async (ev) => {
 });
 
 // Connect after registering handlers so inspector requests can wait for initialization.
-await timed("Stream Deck connection", () => streamDeck.connect());
+await timed("OpenDeck connection", () => streamDeck.connect());
 await timed("Firebot initialization", () => firebotManager.initialize());

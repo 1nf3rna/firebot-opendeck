@@ -9,9 +9,8 @@ on:
     branches: main
 
 jobs:
-
   checkversion:
-    name: Check if version has corrosponding tag
+    name: Check if version has corresponding tag
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.plugin_version.outputs.prop }}
@@ -20,7 +19,7 @@ jobs:
       dobuild: ${{ steps.dobuild.outputs.dobuild }}
 
     steps:
-      - name: Checkout dennisrijsdijk/firebot-streamdeck
+      - name: Checkout repository
         uses: actions/checkout@v6.0.0
         with:
           fetch-depth: 0
@@ -29,8 +28,8 @@ jobs:
         id: plugin_version
         uses: notiz-dev/github-action-json-property@release
         with:
-          path: 'gg.dennis.firebot.sdPlugin/manifest.json'
-          prop_path: 'Version'
+          path: "gg.inferna.firebot.sdPlugin/manifest.json"
+          prop_path: "Version"
 
       - name: Get commit messages
         id: commits
@@ -52,13 +51,13 @@ jobs:
           echo "${TEMPLATE}" >> $GITHUB_OUTPUT
           echo "${EOF}" >> $GITHUB_OUTPUT
 
-      - name: 'Check: package version has corrosponding git tag'
+      - name: "Check: package version has corresponding git tag"
         id: dobuild
         shell: bash
-        run: echo dobuild=$(git show-ref --tags --verify --quiet -- "refs/tags/v${{ steps.version.outputs.version }}" && echo 0 || echo 1) >> $GITHUB_OUTPUT
+        run: echo dobuild=$(git show-ref --tags --verify --quiet -- "refs/tags/v${{ steps.plugin_version.outputs.prop }}" && echo 0 || echo 1) >> $GITHUB_OUTPUT
 
   compile:
-    name: 'Compile'
+    name: "Compile"
     needs: [checkversion]
     if: needs.checkversion.outputs.dobuild == 1
 
@@ -70,7 +69,7 @@ jobs:
       - name: Setup Nodejs
         uses: actions/setup-node@v6.2.0
         with:
-          node-version: '24.13.0'
+          node-version: "24.13.0"
 
       - name: Install correct npm version
         run: npm install -g npm@11.6.2
@@ -78,23 +77,14 @@ jobs:
       - name: Install Project Dependencies
         run: npm ci
 
-      - name: Build Debug Plugin
-        run: npm run build:dev
+      - name: Test
+        run: npm test
 
-      - name: Pack Debug Plugin
-        run: npm run pack
+      - name: Package OpenDeck debug build
+        run: npm run build:dev && npm run pack -- --debug
 
-      - name: Rename Debug Plugin
-        run: mv dist/gg.dennis.firebot.streamDeckPlugin dist/gg.dennis.firebot-v${{ needs.checkversion.outputs.version }}-DEBUG.streamDeckPlugin
-
-      - name: Build Release Plugin
-        run: npm run build
-
-      - name: Pack Release Plugin
-        run: npm run pack
-      
-      - name: Rename Release Plugin
-        run: mv dist/gg.dennis.firebot.streamDeckPlugin dist/gg.dennis.firebot-v${{ needs.checkversion.outputs.version }}.streamDeckPlugin
+      - name: Package OpenDeck release build
+        run: npm run build && npm run pack
 
       - name: Create Release
         uses: softprops/action-gh-release@v2.5.0
@@ -105,9 +95,9 @@ jobs:
           draft: true
           prerelease: false
           tag_name: v${{ needs.checkversion.outputs.version }}
-          name: Release v${{ needs.checkversion.outputs.version }}
+          name: Firebot for OpenDeck v${{ needs.checkversion.outputs.version }}
           body: ${{ format(needs.checkversion.outputs.template, needs.checkversion.outputs.version, needs.checkversion.outputs.commits) }}
           generate_release_notes: false
           files: |
-            dist/gg.dennis.firebot-v${{ needs.checkversion.outputs.version }}.streamDeckPlugin
-            dist/gg.dennis.firebot-v${{ needs.checkversion.outputs.version }}-DEBUG.streamDeckPlugin
+            dist/gg.inferna.firebot-opendeck-v${{ needs.checkversion.outputs.version }}.streamDeckPlugin
+            dist/gg.inferna.firebot-opendeck-v${{ needs.checkversion.outputs.version }}-DEBUG.streamDeckPlugin

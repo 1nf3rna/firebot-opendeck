@@ -1,7 +1,7 @@
 # Node.js
 node_modules/
 
-# Stream Deck files
+# OpenDeck plugin output
 *.sdPlugin/bin
 *.sdPlugin/logs
 

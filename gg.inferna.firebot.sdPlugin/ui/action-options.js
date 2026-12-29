@@ -74,22 +74,9 @@
     }
 
     await client.getConnectionInfo();
-    const openDeck = !!document.getElementById("opendeck_iframe_container");
     if (queueAction) {
         setQueueActions([]);
-        if (openDeck) select.addEventListener("valuechange", updateQueueActions);
-    }
-
-    // Stream Deck delivers options through the plugin's existing SDK handlers.
-    if (!openDeck) {
-        client.sendToPropertyInspector.subscribe(({ payload }) => {
-            if (payload.event === source) {
-                clearTimeout(timeout);
-                render(payload.items);
-            } else if (queueAction && payload.event === "getEffectQueueActions") {
-                setQueueActions(payload.items);
-            }
-        });
+        select.addEventListener("valuechange", updateQueueActions);
     }
 
     function fail(id) {
@@ -110,10 +97,6 @@
         clearTimeout(timeout);
         status.textContent = `Fetching ${label}…`;
         timeout = setTimeout(() => fail(id), 6000);
-        if (!openDeck) {
-            client.send("sendToPlugin", { event: source });
-            return;
-        }
         try {
             const options = await load(host);
             if (id !== request) return;

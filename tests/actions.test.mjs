@@ -19,16 +19,18 @@ test("multiple buttons without a saved endpoint execute against the default inst
     assert.ok(fixture.debugLogs.some(message => /Action two counters.updateCounter at tesst completed in [\d.]+ ms/.test(message)));
 });
 
-test("the commands datasource loads from localhost when the button has no endpoint", async () => {
+test("a command selected in OpenDeck runs on localhost when the button has no endpoint", async () => {
     const fixture = await createFixture();
     await fixture.manager.initialize();
     await fixture.clients[0].emit("connected");
     const { CommandAction } = await fixture.load("src/actions/command.ts");
-    await new CommandAction().sendCommands({});
-    assert.deepEqual(plain(fixture.messages.at(-1)), {
-        event: "getCommands", items: [{ label: "!hello", value: "hello" }],
+    const calls = [];
+    fixture.clients[0].commands.runCustomCommand = async (...args) => calls.push(args);
+    await new CommandAction().onKeyDown({
+        action: { id: "command", showAlert: () => assert.fail("command should run") },
+        payload: { settings: { action: { id: "hello", args: "world" } } },
     });
-    assert.ok(fixture.debugLogs.some(message => message.includes('getCommands') && message.includes('"label":"!hello"')));
+    assert.deepEqual(calls, [["hello", "world"]]);
     assert.ok(fixture.debugLogs.some(message => /Firebot localhost commands.getCustomCommands completed in [\d.]+ ms, 1 items/.test(message)));
 });
 

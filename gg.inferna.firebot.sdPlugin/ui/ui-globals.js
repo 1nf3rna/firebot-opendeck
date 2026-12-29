@@ -114,37 +114,8 @@ window.handleConnectionStateChanged = function(event) {
     document.getElementById("instance-not-connected-warning").style.display = event.payload.connected ? "none" : "block";
     document.getElementById("instance-not-connected-name").textContent = event.payload.name;
 
-    if (window.refreshActionOptions) {
-        window.refreshActionOptions();
-        return;
-    }
-
-    let sendToPluginTarget;
-
-    switch (window.connectionInfo.actionInfo.action) {
-        case "gg.dennis.firebot.command":
-            sendToPluginTarget = "getCommands";
-            break;
-        case "gg.dennis.firebot.counter":
-            sendToPluginTarget = "getCounters";
-            break;
-        case "gg.dennis.firebot.customrole":
-            sendToPluginTarget = "getCustomRoles";
-            break;
-        case "gg.dennis.firebot.presetlist":
-            window.refreshPresetLists?.();
-            break;
-        case "gg.dennis.firebot.queue":
-            sendToPluginTarget = "getEffectQueues";
-            break;
-        case "gg.dennis.firebot.timer":
-            sendToPluginTarget = "getTimers";
-            break;
-    }
-
-    if (sendToPluginTarget) {
-        SDPIComponents.streamDeckClient.send("sendToPlugin", { event: sendToPluginTarget });
-    }
+    window.refreshActionOptions?.();
+    window.refreshPresetLists?.();
 }
 
 window.initializeUiGlobals = async function() {

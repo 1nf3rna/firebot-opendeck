@@ -90,7 +90,7 @@
         client.send("sendToPlugin", payload);
         fallbackTimer = setTimeout(() => {
             const host = endpoint || window.globalSettings?.defaultEndpoint;
-            if (document.getElementById("opendeck_iframe_container") && host && /^[a-z0-9._-]+$/i.test(host)) {
+            if (host && /^[a-z0-9._-]+$/i.test(host)) {
                 fallback(id, host);
             } else {
                 client.send("sendToPlugin", payload);
