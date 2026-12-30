@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag to build (leave blank to build the selected ref)
+        description: Version tag (defaults to the selected ref’s manifest version)
         required: false
         type: string
   push:
@@ -15,8 +15,11 @@ permissions:
   contents: read
 
 jobs:
-  compile:
-    name: Compile
+  prepare:
+    name: Ensure version tag exists
+    permissions:
+      contents: write
+    concurrency: prepare-opendeck-tag
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -24,18 +27,22 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
-          persist-credentials: false
+          fetch-depth: 0
 
-      - uses: actions/setup-node@v6
-        with:
-          node-version: "24.13.0"
-
-      - name: Check plugin version
+      - name: Resolve plugin version and create missing tag
         id: version
         env:
           REQUESTED_TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
         run: |
+          if [[ -n "$REQUESTED_TAG" ]]; then
+            if [[ ! "$REQUESTED_TAG" =~ ^v[0-9]+(\.[0-9]+){3}$ ]]; then
+              echo "::error::Expected a tag like v1.0.0.0"
+              exit 1
+            fi
+            if git show-ref --verify --quiet "refs/tags/$REQUESTED_TAG"; then
+              git checkout --detach "refs/tags/$REQUESTED_TAG"
+            fi
+          fi
           version=$(jq -er '.Version' gg.inferna.firebot.sdPlugin/manifest.json)
           if [[ ! "$version" =~ ^[0-9]+(\.[0-9]+){3}$ ]]; then
             echo "::error::Expected a four-part plugin version"
@@ -45,8 +52,27 @@ jobs:
             echo "::error::Tag does not match manifest version v$version"
             exit 1
           fi
+          tag="v$version"
+          commit=$(git rev-parse HEAD)
+          if ! git show-ref --verify --quiet "refs/tags/$tag"; then
+            git push origin "$commit:refs/tags/$tag"
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+  compile:
+    name: Compile
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24.13.0"
 
       - run: npm install -g npm@11.6.2
       - run: npm ci
@@ -58,26 +84,44 @@ jobs:
       - name: Package OpenDeck release build
         run: npm run build && npm run pack
 
+      - name: Prepare plugin and source archives
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          # The packer already writes ZIP archives containing the .sdPlugin directory.
+          for suffix in "" "-DEBUG"; do
+            base="dist/gg.inferna.firebot-opendeck-v$VERSION$suffix"
+            unzip -tq "$base.streamDeckPlugin"
+            cp "$base.streamDeckPlugin" "$base.zip"
+          done
+
+          source="firebot-opendeck-v$VERSION"
+          git archive --format=zip --prefix="$source/" -o "dist/$source-source.zip" HEAD
+          git archive --format=tar.gz --prefix="$source/" -o "dist/$source-source.tar.gz" HEAD
+
       - uses: actions/upload-artifact@v4
         with:
           name: opendeck-packages
-          path: dist/*.streamDeckPlugin
+          path: |
+            dist/*.streamDeckPlugin
+            dist/*.zip
+            dist/*.tar.gz
           if-no-files-found: error
 
   release:
     name: Draft release
-    needs: compile
+    needs: [prepare, compile]
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    concurrency: release-v${{ needs.compile.outputs.version }}
+    concurrency: release-v${{ needs.prepare.outputs.version }}
     env:
-      VERSION: ${{ needs.compile.outputs.version }}
-      COMMIT: ${{ needs.compile.outputs.commit }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+      COMMIT: ${{ needs.prepare.outputs.commit }}
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ needs.compile.outputs.commit }}
+          ref: ${{ needs.prepare.outputs.commit }}
           fetch-depth: 0
           persist-credentials: false
 
@@ -87,11 +131,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="v$VERSION"
-          if git show-ref --verify --quiet "refs/tags/$tag"; then
-            if [[ "$(git rev-parse "refs/tags/$tag^{commit}")" != "$COMMIT" ]]; then
-              echo "Built $COMMIT, but $tag points elsewhere. Packages are available in the run artifacts."
-              exit 0
-            fi
+          tagged_commit=$(git rev-parse --verify "refs/tags/$tag^{commit}")
+          if [[ "$tagged_commit" != "$COMMIT" ]]; then
+            echo "Built $COMMIT, but $tag points elsewhere. Packages are available in the run artifacts."
+            exit 0
           fi
           published=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft == false) | .tag_name')
           if grep -Fxq "$tag" <<< "$published"; then
@@ -132,4 +175,8 @@ jobs:
           fail_on_unmatched_files: true
           files: |
             dist/gg.inferna.firebot-opendeck-v${{ env.VERSION }}.streamDeckPlugin
+            dist/gg.inferna.firebot-opendeck-v${{ env.VERSION }}.zip
             dist/gg.inferna.firebot-opendeck-v${{ env.VERSION }}-DEBUG.streamDeckPlugin
+            dist/gg.inferna.firebot-opendeck-v${{ env.VERSION }}-DEBUG.zip
+            dist/firebot-opendeck-v${{ env.VERSION }}-source.zip
+            dist/firebot-opendeck-v${{ env.VERSION }}-source.tar.gz
