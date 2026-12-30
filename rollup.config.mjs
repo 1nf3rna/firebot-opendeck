@@ -7,7 +7,7 @@ import path from "node:path";
 import url from "node:url";
 
 const isWatching = !!process.env.ROLLUP_WATCH;
-const sdPlugin = "gg.inferna.firebot.sdPlugin";
+const sdPlugin = "io.github.inferna.firebot-opendeck.sdPlugin";
 
 /**
  * @type {import('rollup').RollupOptions}

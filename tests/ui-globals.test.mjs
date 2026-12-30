@@ -5,7 +5,7 @@ import vm from "node:vm";
 import { local, remote } from "./helpers.mjs";
 
 const source = await readFile(
-  new URL("../gg.inferna.firebot.sdPlugin/ui/ui-globals.js", import.meta.url),
+  new URL("../io.github.inferna.firebot-opendeck.sdPlugin/ui/ui-globals.js", import.meta.url),
   "utf8",
 );
 
@@ -33,7 +33,7 @@ function createUi(settings, savedEndpoint, initialValue) {
   const streamDeckClient = {
     getConnectionInfo: async () => ({
       actionInfo: {
-        action: "gg.inferna.firebot.command",
+        action: "io.github.inferna.firebot-opendeck.command",
         payload: { settings: { endpoint: savedEndpoint } },
       },
     }),

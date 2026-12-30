@@ -10,7 +10,7 @@ const variable: Variable = {
     usage: "timerName",
   },
   hide: async (trigger: ReplaceVariableTrigger) =>
-    trigger.actionId !== "gg.inferna.firebot.timer",
+    trigger.actionId !== "io.github.inferna.firebot-opendeck.timer",
   evaluator: async (trigger: ReplaceVariableTrigger<TimerActionSettings>) => {
     if (!trigger.instance.connected) {
       return null;

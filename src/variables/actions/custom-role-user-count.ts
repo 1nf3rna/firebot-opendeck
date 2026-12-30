@@ -32,7 +32,7 @@ const variable: Variable = {
   getSuggestions: async (trigger: ReplaceVariableTrigger) => {
     const usages: VariableUsage[] = [];
 
-    if (trigger.actionId === "gg.inferna.firebot.customrole") {
+    if (trigger.actionId === "io.github.inferna.firebot-opendeck.customrole") {
       usages.push({
         usage: "customRoleUserCount",
         description:

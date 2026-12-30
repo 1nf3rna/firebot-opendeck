@@ -10,7 +10,7 @@ import firebotManager from "../firebot-manager";
 import { FirebotInstance } from "../types/firebot";
 import { findAndReplaceVariables } from "../variables";
 
-@action({ UUID: "gg.inferna.firebot.presetlist" })
+@action({ UUID: "io.github.inferna.firebot-opendeck.presetlist" })
 export class PresetListAction extends BaseAction<PresetListActionSettings> {
   override async onSendToPlugin(
     ev: SendToPluginEvent<

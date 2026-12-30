@@ -5,7 +5,7 @@ import firebotManager from "../firebot-manager";
 import { FirebotInstance } from "../types/firebot";
 import { findAndReplaceVariables } from "../variables";
 
-@action({ UUID: "gg.inferna.firebot.command" })
+@action({ UUID: "io.github.inferna.firebot-opendeck.command" })
 export class CommandAction extends BaseAction<CommandActionSettings> {
   override async onKeyDown(
     ev: KeyDownEvent<BaseActionSettings<CommandActionSettings>>,

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import vm from "node:vm";
 
-const ui = new URL("../gg.inferna.firebot.sdPlugin/ui/", import.meta.url);
+const ui = new URL("../io.github.inferna.firebot-opendeck.sdPlugin/ui/", import.meta.url);
 const script = await readFile(new URL("action-options.js", ui), "utf8");
 
 async function inspector(page, rows) {

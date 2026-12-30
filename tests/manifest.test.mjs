@@ -4,7 +4,7 @@ import test from "node:test";
 
 test("only OpenDeck platform targets expose the plugin entry point", async () => {
   const url = new URL(
-    "../gg.inferna.firebot.sdPlugin/manifest.json",
+    "../io.github.inferna.firebot-opendeck.sdPlugin/manifest.json",
     import.meta.url,
   );
   const manifest = JSON.parse(await readFile(url, "utf8"));

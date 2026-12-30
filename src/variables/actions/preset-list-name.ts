@@ -11,7 +11,7 @@ const variable: Variable = {
     usage: "presetListName",
   },
   hide: async (trigger: ReplaceVariableTrigger) =>
-    trigger.actionId !== "gg.inferna.firebot.presetlist",
+    trigger.actionId !== "io.github.inferna.firebot-opendeck.presetlist",
   evaluator: async (
     trigger: ReplaceVariableTrigger<PresetListActionSettings>,
   ) => {

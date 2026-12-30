@@ -10,7 +10,7 @@ const variable: Variable = {
     usage: "counterName",
   },
   hide: async (trigger: ReplaceVariableTrigger) =>
-    trigger.actionId !== "gg.inferna.firebot.counter",
+    trigger.actionId !== "io.github.inferna.firebot-opendeck.counter",
   evaluator: async (trigger: ReplaceVariableTrigger<CounterActionSettings>) => {
     if (!trigger.instance.connected) {
       return null;

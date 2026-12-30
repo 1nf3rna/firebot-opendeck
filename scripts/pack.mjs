@@ -1,7 +1,7 @@
 import { Uint8ArrayReader, Uint8ArrayWriter, ZipWriter } from "@zip.js/zip.js";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 
-const root = "gg.inferna.firebot.sdPlugin";
+const root = "io.github.inferna.firebot-opendeck.sdPlugin";
 const manifest = JSON.parse(await readFile(`${root}/manifest.json`, "utf8"));
 const archive = new ZipWriter(new Uint8ArrayWriter());
 const debug = process.argv.includes("--debug");
@@ -29,7 +29,7 @@ if (debug) await add("bin/plugin.js.map");
 await addDirectory("imgs");
 await addDirectory("ui");
 
-const output = `dist/${manifest.UUID}-opendeck-v${manifest.Version}${debug ? "-DEBUG" : ""}.streamDeckPlugin`;
+const output = `dist/${manifest.UUID}-v${manifest.Version}${debug ? "-DEBUG" : ""}.streamDeckPlugin`;
 await mkdir("dist", { recursive: true });
 await writeFile(output, await archive.close());
 console.log(output);

@@ -5,7 +5,7 @@ import firebotManager from "../firebot-manager";
 import { FirebotInstance } from "../types/firebot";
 import { findAndReplaceVariables } from "../variables";
 
-@action({ UUID: "gg.inferna.firebot.counter" })
+@action({ UUID: "io.github.inferna.firebot-opendeck.counter" })
 export class CounterAction extends BaseAction<CounterActionSettings> {
   override async onKeyDown(
     ev: KeyDownEvent<BaseActionSettings<CounterActionSettings>>,

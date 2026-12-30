@@ -1,4 +1,4 @@
-# Firebot for OpenDeck
+# Firebot-OpenDeck
 
 Control Firebot from [OpenDeck](https://github.com/nekename/OpenDeck) on Linux, Windows, or macOS. OpenDeck is the only supported host.
 
@@ -8,11 +8,11 @@ Control Firebot from [OpenDeck](https://github.com/nekename/OpenDeck) on Linux, 
 ## Install
 
 1. Install Node.js 20 or newer and make sure OpenDeck can run `node`.
-2. Download `gg.inferna.firebot-opendeck-v<version>.streamDeckPlugin` or the equivalent `.zip` file.
+2. Download `io.github.inferna.firebot-opendeck-v<version>.streamDeckPlugin` or the equivalent `.zip` file.
 3. Install the file from the Plugins page in OpenDeck.
-4. Add a Firebot action to a key. The plugin connects to `localhost` by default. Use the instance manager in the action settings to add another Firebot host.
+4. Add an action from the Firebot-OpenDeck category to a key. The plugin connects to `localhost` by default. Use the instance manager in the action settings to add another Firebot host.
 
-OpenDeck installs `gg.inferna.firebot` separately from `gg.dennis.firebot`. Existing keys still use the old plugin until you replace them with actions from this build.
+OpenDeck treats `io.github.inferna.firebot-opendeck` as a new plugin. If you used an earlier plugin ID, reassign your keys to actions from this build.
 
 ## Build
 

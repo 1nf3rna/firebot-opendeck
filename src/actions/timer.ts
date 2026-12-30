@@ -4,7 +4,7 @@ import { timed } from "../diagnostics";
 import firebotManager from "../firebot-manager";
 import { FirebotInstance } from "../types/firebot";
 
-@action({ UUID: "gg.inferna.firebot.timer" })
+@action({ UUID: "io.github.inferna.firebot-opendeck.timer" })
 export class TimerAction extends BaseAction<TimerActionSettings> {
   override async onKeyDown(
     ev: KeyDownEvent<BaseActionSettings<TimerActionSettings>>,

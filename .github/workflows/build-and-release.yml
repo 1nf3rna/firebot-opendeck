@@ -43,7 +43,7 @@ jobs:
               git checkout --detach "refs/tags/$REQUESTED_TAG"
             fi
           fi
-          version=$(jq -er '.Version' gg.inferna.firebot.sdPlugin/manifest.json)
+          version=$(jq -er '.Version' io.github.inferna.firebot-opendeck.sdPlugin/manifest.json)
           if [[ ! "$version" =~ ^[0-9]+(\.[0-9]+){3}$ ]]; then
             echo "::error::Expected a four-part plugin version"
             exit 1
@@ -90,7 +90,7 @@ jobs:
         run: |
           # The packer already writes ZIP archives containing the .sdPlugin directory.
           for suffix in "" "-DEBUG"; do
-            base="dist/gg.inferna.firebot-opendeck-v$VERSION$suffix"
+            base="dist/io.github.inferna.firebot-opendeck-v$VERSION$suffix"
             unzip -tq "$base.streamDeckPlugin"
             cp "$base.streamDeckPlugin" "$base.zip"
           done
@@ -99,8 +99,8 @@ jobs:
         with:
           name: opendeck-packages
           path: |
-            dist/gg.inferna.firebot-opendeck-v*.streamDeckPlugin
-            dist/gg.inferna.firebot-opendeck-v*.zip
+            dist/io.github.inferna.firebot-opendeck-v*.streamDeckPlugin
+            dist/io.github.inferna.firebot-opendeck-v*.zip
           if-no-files-found: error
 
   release:
@@ -165,11 +165,11 @@ jobs:
           draft: true
           tag_name: v${{ env.VERSION }}
           target_commitish: ${{ env.COMMIT }}
-          name: Firebot for OpenDeck v${{ env.VERSION }}
+          name: Firebot-OpenDeck v${{ env.VERSION }}
           body_path: release.md
           fail_on_unmatched_files: true
           files: |
-            dist/gg.inferna.firebot-opendeck-v${{ env.VERSION }}.streamDeckPlugin
-            dist/gg.inferna.firebot-opendeck-v${{ env.VERSION }}.zip
-            dist/gg.inferna.firebot-opendeck-v${{ env.VERSION }}-DEBUG.streamDeckPlugin
-            dist/gg.inferna.firebot-opendeck-v${{ env.VERSION }}-DEBUG.zip
+            dist/io.github.inferna.firebot-opendeck-v${{ env.VERSION }}.streamDeckPlugin
+            dist/io.github.inferna.firebot-opendeck-v${{ env.VERSION }}.zip
+            dist/io.github.inferna.firebot-opendeck-v${{ env.VERSION }}-DEBUG.streamDeckPlugin
+            dist/io.github.inferna.firebot-opendeck-v${{ env.VERSION }}-DEBUG.zip

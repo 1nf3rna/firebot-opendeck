@@ -11,7 +11,7 @@ const variable: Variable = {
     usage: "commandTrigger",
   },
   hide: async (trigger: ReplaceVariableTrigger) =>
-    trigger.actionId !== "gg.inferna.firebot.command",
+    trigger.actionId !== "io.github.inferna.firebot-opendeck.command",
   evaluator: async (trigger: ReplaceVariableTrigger<CommandActionSettings>) => {
     if (!trigger.instance.connected) {
       return null;

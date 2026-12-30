@@ -4,7 +4,7 @@ import test from "node:test";
 import vm from "node:vm";
 
 const script = await readFile(
-  new URL("../gg.inferna.firebot.sdPlugin/ui/preset-list.js", import.meta.url),
+  new URL("../io.github.inferna.firebot-opendeck.sdPlugin/ui/preset-list.js", import.meta.url),
   "utf8",
 );
 

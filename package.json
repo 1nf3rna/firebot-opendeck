@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "test": "node --experimental-vm-modules --test tests/*.test.mjs",
-    "clean": "rimraf --glob gg.inferna.firebot.sdPlugin/bin/*",
+    "clean": "rimraf --glob io.github.inferna.firebot-opendeck.sdPlugin/bin/*",
     "build": "npm run clean && rollup -c",
     "build:dev": "npm run clean && cross-env ROLLUP_WATCH=true rollup -c",
     "watch": "rollup -c -w",

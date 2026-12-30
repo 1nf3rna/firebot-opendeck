@@ -4,7 +4,7 @@ import { timed } from "../diagnostics";
 import firebotManager from "../firebot-manager";
 import { FirebotInstance } from "../types/firebot";
 
-@action({ UUID: "gg.inferna.firebot.customrole" })
+@action({ UUID: "io.github.inferna.firebot-opendeck.customrole" })
 export class CustomRoleAction extends BaseAction<CustomRoleActionSettings> {
   override async onKeyDown(
     ev: KeyDownEvent<BaseActionSettings<CustomRoleActionSettings>>,

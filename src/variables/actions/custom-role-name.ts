@@ -11,7 +11,7 @@ const variable: Variable = {
     usage: "customRoleName",
   },
   hide: async (trigger: ReplaceVariableTrigger) =>
-    trigger.actionId !== "gg.inferna.firebot.customrole",
+    trigger.actionId !== "io.github.inferna.firebot-opendeck.customrole",
   evaluator: async (
     trigger: ReplaceVariableTrigger<CustomRoleActionSettings>,
   ) => {

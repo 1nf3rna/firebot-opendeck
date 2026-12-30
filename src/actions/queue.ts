@@ -4,7 +4,7 @@ import { timed } from "../diagnostics";
 import firebotManager from "../firebot-manager";
 import { FirebotInstance } from "../types/firebot";
 
-@action({ UUID: "gg.inferna.firebot.queue" })
+@action({ UUID: "io.github.inferna.firebot-opendeck.queue" })
 export class QueueAction extends BaseAction<QueueActionSettings> {
   override async onKeyDown(
     ev: KeyDownEvent<BaseActionSettings<QueueActionSettings>>,

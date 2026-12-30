@@ -6,7 +6,7 @@ import { FirebotInstance } from "../types/firebot";
 import { setPropertyAtPath } from "../util";
 import { findAndReplaceVariables } from "../variables";
 
-@action({ UUID: "gg.inferna.firebot.customvariable" })
+@action({ UUID: "io.github.inferna.firebot-opendeck.customvariable" })
 export class CustomVariableAction extends BaseAction<CustomVariableActionSettings> {
   override async onKeyDown(
     ev: KeyDownEvent<BaseActionSettings<CustomVariableActionSettings>>,

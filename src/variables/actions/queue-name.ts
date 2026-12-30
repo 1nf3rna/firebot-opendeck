@@ -11,7 +11,7 @@ const variable: Variable = {
     usage: "queueName",
   },
   hide: async (trigger: ReplaceVariableTrigger) =>
-    trigger.actionId !== "gg.inferna.firebot.queue",
+    trigger.actionId !== "io.github.inferna.firebot-opendeck.queue",
   evaluator: async (trigger: ReplaceVariableTrigger<QueueActionSettings>) => {
     if (!trigger.instance.connected) {
       return null;
