@@ -84,7 +84,7 @@ jobs:
       - name: Package OpenDeck release build
         run: npm run build && npm run pack
 
-      - name: Prepare plugin and source archives
+      - name: Prepare plugin archives
         env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
@@ -95,17 +95,12 @@ jobs:
             cp "$base.streamDeckPlugin" "$base.zip"
           done
 
-          source="firebot-opendeck-v$VERSION"
-          git archive --format=zip --prefix="$source/" -o "dist/$source-source.zip" HEAD
-          git archive --format=tar.gz --prefix="$source/" -o "dist/$source-source.tar.gz" HEAD
-
       - uses: actions/upload-artifact@v4
         with:
           name: opendeck-packages
           path: |
-            dist/*.streamDeckPlugin
-            dist/*.zip
-            dist/*.tar.gz
+            dist/gg.inferna.firebot-opendeck-v*.streamDeckPlugin
+            dist/gg.inferna.firebot-opendeck-v*.zip
           if-no-files-found: error
 
   release:
@@ -178,5 +173,3 @@ jobs:
             dist/gg.inferna.firebot-opendeck-v${{ env.VERSION }}.zip
             dist/gg.inferna.firebot-opendeck-v${{ env.VERSION }}-DEBUG.streamDeckPlugin
             dist/gg.inferna.firebot-opendeck-v${{ env.VERSION }}-DEBUG.zip
-            dist/firebot-opendeck-v${{ env.VERSION }}-source.zip
-            dist/firebot-opendeck-v${{ env.VERSION }}-source.tar.gz

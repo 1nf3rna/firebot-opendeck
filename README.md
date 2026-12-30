@@ -16,7 +16,7 @@ OpenDeck installs `gg.inferna.firebot` separately from `gg.dennis.firebot`. Exis
 
 ## Build
 
-To build from a release, extract either the `-source.zip` or `-source.tar.gz` archive and open the extracted directory.
+To build from a release, download a **Source code** archive from GitHub, extract it and open the extracted directory.
 
 Run `npm ci`, `npm test`, `npm run build`, then `npm run pack`. The archive is written to `dist/`.
 For a debug archive, run `npm run build:dev` and `npm run pack -- --debug`.
