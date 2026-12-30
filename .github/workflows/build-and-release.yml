@@ -1,84 +1,56 @@
 name: Build and Draft Release
 
-# Only runs
-# - after PRs have been merged into master
-# - when a user specifically requests the workflow to run on a branch
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build (leave blank to build the selected ref)
+        required: false
+        type: string
   push:
     branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
 
 jobs:
-  checkversion:
-    name: Check if version has corresponding tag
+  compile:
+    name: Compile
     runs-on: ubuntu-latest
     outputs:
-      version: ${{ steps.plugin_version.outputs.prop }}
-      commits: ${{ steps.commits.outputs.commits }}
-      template: ${{ steps.template.outputs.template }}
-      dobuild: ${{ steps.dobuild.outputs.dobuild }}
-
+      version: ${{ steps.version.outputs.version }}
+      commit: ${{ steps.version.outputs.commit }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6.0.0
+      - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
+          persist-credentials: false
 
-      - name: Retrieve Plugin version
-        id: plugin_version
-        uses: notiz-dev/github-action-json-property@release
-        with:
-          path: "gg.inferna.firebot.sdPlugin/manifest.json"
-          prop_path: "Version"
-
-      - name: Get commit messages
-        id: commits
-        shell: bash
-        run: |
-          EOF=$(dd if=/dev/urandom bs=15 count=1 status=none | base64)
-          RES=$(git log --pretty=format:'- %s' --branches=origin/v5 $(git describe --tags `git rev-list --tags --max-count=1`)..HEAD)
-          echo "commits<<${EOF}" >> $GITHUB_OUTPUT
-          echo "${RES}" >> $GITHUB_OUTPUT
-          echo "${EOF}" >> $GITHUB_OUTPUT
-
-      - name: Read Release Template
-        id: template
-        shell: bash
-        run: |
-          EOF=$(dd if=/dev/urandom bs=15 count=1 status=none | base64)
-          TEMPLATE=`cat './.github/release-template.md'`
-          echo "template<<${EOF}" >> $GITHUB_OUTPUT
-          echo "${TEMPLATE}" >> $GITHUB_OUTPUT
-          echo "${EOF}" >> $GITHUB_OUTPUT
-
-      - name: "Check: package version has corresponding git tag"
-        id: dobuild
-        shell: bash
-        run: echo dobuild=$(git show-ref --tags --verify --quiet -- "refs/tags/v${{ steps.plugin_version.outputs.prop }}" && echo 0 || echo 1) >> $GITHUB_OUTPUT
-
-  compile:
-    name: "Compile"
-    needs: [checkversion]
-    if: needs.checkversion.outputs.dobuild == 1
-
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v6
-
-      - name: Setup Nodejs
-        uses: actions/setup-node@v6.2.0
+      - uses: actions/setup-node@v6
         with:
           node-version: "24.13.0"
 
-      - name: Install correct npm version
-        run: npm install -g npm@11.6.2
+      - name: Check plugin version
+        id: version
+        env:
+          REQUESTED_TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+        run: |
+          version=$(jq -er '.Version' gg.inferna.firebot.sdPlugin/manifest.json)
+          if [[ ! "$version" =~ ^[0-9]+(\.[0-9]+){3}$ ]]; then
+            echo "::error::Expected a four-part plugin version"
+            exit 1
+          fi
+          if [[ -n "$REQUESTED_TAG" && "$REQUESTED_TAG" != "v$version" ]]; then
+            echo "::error::Tag does not match manifest version v$version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Install Project Dependencies
-        run: npm ci
-
-      - name: Test
-        run: npm test
+      - run: npm install -g npm@11.6.2
+      - run: npm ci
+      - run: npm test
 
       - name: Package OpenDeck debug build
         run: npm run build:dev && npm run pack -- --debug
@@ -86,18 +58,78 @@ jobs:
       - name: Package OpenDeck release build
         run: npm run build && npm run pack
 
-      - name: Create Release
-        uses: softprops/action-gh-release@v2.5.0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
         with:
-          token: ${{ env.GITHUB_TOKEN }}
+          name: opendeck-packages
+          path: dist/*.streamDeckPlugin
+          if-no-files-found: error
+
+  release:
+    name: Draft release
+    needs: compile
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: release-v${{ needs.compile.outputs.version }}
+    env:
+      VERSION: ${{ needs.compile.outputs.version }}
+      COMMIT: ${{ needs.compile.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.compile.outputs.commit }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check release eligibility
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$VERSION"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            if [[ "$(git rev-parse "refs/tags/$tag^{commit}")" != "$COMMIT" ]]; then
+              echo "Built $COMMIT, but $tag points elsewhere. Packages are available in the run artifacts."
+              exit 0
+            fi
+          fi
+          published=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.draft == false) | .tag_name')
+          if grep -Fxq "$tag" <<< "$published"; then
+            echo "$tag is already published. Leaving the release unchanged."
+            exit 0
+          fi
+          echo "draft=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        if: steps.check.outputs.draft == 'true'
+        with:
+          name: opendeck-packages
+          path: dist
+
+      - name: Prepare release notes
+        if: steps.check.outputs.draft == 'true'
+        run: |
+          previous=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude "v$VERSION" HEAD 2>/dev/null || true)
+          git log --format='- %s' "${previous:+$previous..}HEAD" > commits.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          template = Path(".github/release-template.md").read_text()
+          notes = template.format(os.environ["VERSION"], Path("commits.txt").read_text().rstrip())
+          Path("release.md").write_text(notes)
+          PY
+
+      - name: Create or update draft
+        if: steps.check.outputs.draft == 'true'
+        uses: softprops/action-gh-release@v2.5.0
+        with:
+          token: ${{ github.token }}
           draft: true
-          prerelease: false
-          tag_name: v${{ needs.checkversion.outputs.version }}
-          name: Firebot for OpenDeck v${{ needs.checkversion.outputs.version }}
-          body: ${{ format(needs.checkversion.outputs.template, needs.checkversion.outputs.version, needs.checkversion.outputs.commits) }}
-          generate_release_notes: false
+          tag_name: v${{ env.VERSION }}
+          target_commitish: ${{ env.COMMIT }}
+          name: Firebot for OpenDeck v${{ env.VERSION }}
+          body_path: release.md
+          fail_on_unmatched_files: true
           files: |
-            dist/gg.inferna.firebot-opendeck-v${{ needs.checkversion.outputs.version }}.streamDeckPlugin
-            dist/gg.inferna.firebot-opendeck-v${{ needs.checkversion.outputs.version }}-DEBUG.streamDeckPlugin
+            dist/gg.inferna.firebot-opendeck-v${{ env.VERSION }}.streamDeckPlugin
+            dist/gg.inferna.firebot-opendeck-v${{ env.VERSION }}-DEBUG.streamDeckPlugin
